@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parsePrice, extractPrice, duration } from '../src/calculations.js';
+test('valores monetários brasileiros', () => {
+  assert.equal(parsePrice('R$ 3.500,50'), 3500.5);
+  assert.equal(parsePrice('3.500'), 3500);
+  assert.equal(parsePrice('29,90'), 29.9);
+  assert.ok(Number.isNaN(parsePrice('')));
+  assert.ok(Number.isNaN(parsePrice('-10')));
+});
+test('leitura de etiqueta', () => {
+  assert.equal(extractPrice('PRODUTO R$ 1.299,90'), '1.299,90');
+  assert.equal(extractPrice('Price 29.90'), '29,90');
+  assert.equal(extractPrice('sem preço'), null);
+});
+test('duração do trabalho', () => {
+  assert.equal(duration(0.5), '30 min');
+  assert.equal(duration(2.25), '2 h 15 min');
+  assert.equal(duration(1), '1 h');
+});
