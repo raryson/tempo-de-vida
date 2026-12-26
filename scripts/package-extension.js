@@ -1,5 +1,11 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
+import '../extension/sites.js';
+const manifestPath = 'extension/manifest.json';
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+manifest.content_scripts[0].matches = globalThis.TEMPO_SITES.map(([, domain]) => '*://*.' + domain + '/*');
+manifest.content_scripts[0].js = ['sites.js', 'content.js'];
+writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 function crc32(buf) {
   let c = 0xffffffff;
   for (const b of buf) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }

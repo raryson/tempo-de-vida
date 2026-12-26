@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createWorker, PSM } from 'tesseract.js';
-import { parsePrice, extractPrice, duration } from './calculations.js';
+import { parsePrice, extractPrice, duration, workdayDuration } from './calculations.js';
 import './style.css';
 
 const paths = {
@@ -70,6 +70,7 @@ function App() {
   const [saved] = useState(readSaved);
   const [salary, setSalary] = useState(saved.salary ?? '3500');
   const [weekly, setWeekly] = useState(saved.weekly ?? '40');
+  const [daily, setDaily] = useState(saved.daily ?? '8');
   const [price, setPrice] = useState(saved.price ?? '29,90');
   const [camera, setCamera] = useState(false);
   const [live, setLive] = useState(false);
@@ -79,11 +80,13 @@ function App() {
   const video = useRef(null), stream = useRef(null), worker = useRef(null), pending = useRef(null);
   const active = useRef(false), liveRef = useRef(false), running = useRef(false), file = useRef(null);
   const sal = parsePrice(salary), week = Number(weekly.replace(',', '.')), cost = parsePrice(price);
+  const day = Number(daily.replace(',', '.'));
+  const validDay = Number.isFinite(day) && day > 0 && day <= 24;
   const monthlyHours = week * 52 / 12;
   const valid = sal > 0 && week > 0 && week <= 168 && Number.isFinite(sal);
   const rate = valid ? sal / monthlyHours : 0;
-  const result = valid && cost >= 0 && Number.isFinite(cost);
-  useEffect(() => { try { localStorage.setItem('tempo-inputs', JSON.stringify({ salary, weekly, price })); } catch {} }, [salary, weekly, price]);
+  const result = valid && validDay && cost >= 0 && Number.isFinite(cost);
+  useEffect(() => { try { localStorage.setItem('tempo-inputs', JSON.stringify({ salary, weekly, daily, price })); } catch {} }, [salary, weekly, daily, price]);
   function stopCamera() {
     active.current = false; liveRef.current = false; setLive(false);
     stream.current?.getTracks().forEach(t => t.stop()); stream.current = null;
@@ -162,7 +165,10 @@ function App() {
           <div className="field"><span>R$</span><input id="salary" inputMode="decimal" value={salary} onChange={e=>setSalary(e.target.value)} placeholder="0,00"/></div>
           <label htmlFor="weekly">Horas trabalhadas por semana</label>
           <div className="field"><input id="weekly" inputMode="decimal" value={weekly} onChange={e=>setWeekly(e.target.value)} placeholder="40"/><span className="suffix">horas</span></div>
+          <label htmlFor="daily">Horas trabalhadas por dia</label>
+          <div className="field"><input id="daily" inputMode="decimal" value={daily} onChange={e=>setDaily(e.target.value)} placeholder="8"/><span className="suffix">horas</span></div>
           {!valid && <p className="error">Informe um salário positivo e uma jornada de até 168 horas.</p>}
+          {!validDay && <p className="error">Informe uma jornada diária entre 0 e 24 horas.</p>}
           <div className="rate"><span className="rate-icon"><Icon name="clock"/></span><div><small>Seu valor por hora</small><strong>{valid ? money(rate) : '—'}</strong></div></div>
         </section>
         <section className="card pricecard">
@@ -183,11 +189,11 @@ function App() {
       <section className="result">
         <div className="result-heading"><span className="result-icon"><Icon name="trend" size={22}/></span><div><div className="kicker">RESULTADO</div><h2>O custo em tempo</h2></div></div>
         <div className="metrics">
-          <div><small>Tempo de trabalho</small><strong>{result ? duration(cost / rate) : '—'}</strong></div>
+          <div><small>Tempo de trabalho</small><strong>{result ? workdayDuration(cost / rate, day) : '—'}</strong>{result && <span className="metric-detail">{duration(cost / rate)} no total</span>}</div>
           <div><small>Valor da compra</small><strong>{result ? money(cost) : '—'}</strong></div>
           <div><small>Da renda mensal</small><strong>{result ? number(cost / sal * 100) + '%' : '—'}</strong></div>
         </div>
-        <p className="formula"><Icon name="info" size={16}/> Estimativa baseada em 52 semanas por ano e 12 meses. Use o salário líquido para uma visão do dinheiro disponível.</p>
+        <p className="formula"><Icon name="info" size={16}/> Dias de trabalho usam sua jornada diária. O valor por hora considera 52 semanas por ano e 12 meses. Use o salário líquido para estimar o dinheiro disponível.</p>
       </section>
       <section className="extension-card">
         <div><div className="kicker">NAVEGADOR</div><h3>Preços em tempo de trabalho</h3><p>Baixe a extensão para Chrome ou Edge e veja o custo ao lado dos preços em outros sites.</p></div>

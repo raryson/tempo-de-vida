@@ -1,5 +1,6 @@
 (() => {
-  let settings = { salary: '', weekly: '40', enabled: true };
+  const hostname = location.hostname;
+  let settings = { salary: '', weekly: '40', daily: '8', enabled: true, disabledSites: [], customSites: [] };
   const seen = new WeakSet();
   const priceElements = new WeakMap();
   const selector = 'tempo-price-hint';
@@ -17,15 +18,29 @@
   }
   function timeText(amount, rate) {
     const mins = Math.round(amount / rate * 60);
+    const daily = Number(String(settings.daily).replace(',', '.'));
+    const dayMinutes = Math.round(daily * 60);
+    if (daily > 0 && daily <= 24 && dayMinutes > 0 && mins >= dayMinutes) {
+      const days = Math.floor(mins / dayMinutes), rest = mins % dayMinutes;
+      return (days === 1 ? '1 dia' : days + ' dias') + (rest ? ' e ' + hoursText(rest) : '');
+    }
+    return hoursText(mins);
+  }
+  function hoursText(mins) {
     const hours = Math.floor(mins / 60), remainder = mins % 60;
     return hours ? hours + ' h' + (remainder ? ' ' + remainder + ' min' : '') : mins + ' min';
   }
+  function siteEnabled() {
+    const matches = domain => hostname === domain || hostname.endsWith('.' + domain);
+    const allowed = [...(globalThis.TEMPO_SITES || []).map(([, domain]) => domain), ...(settings.customSites || [])];
+    return allowed.some(matches) && !(settings.disabledSites || []).some(matches);
+  }
   function updateHint(hint) {
     const rate = hourlyRate();
-    hint.hidden = !settings.enabled;
+    hint.hidden = !settings.enabled || !siteEnabled();
     if (hint.hidden) return;
     const text = rate ? timeText(Number(hint.dataset.amount), rate) : '';
-    const tip = rate ? 'Tempo de trabalho: ' + text : 'Clique no ícone da extensão e salve seu salário e jornada.';
+    const tip = rate ? 'Tempo de trabalho: ' + text + ' · jornada de ' + settings.daily + ' h/dia' : 'Clique no ícone da extensão e salve seu salário e jornada.';
     hint.setAttribute('aria-label', tip);
     hint.shadowRoot.querySelector('.label').textContent = text || 'Configurar';
     hint.shadowRoot.querySelector('.tip').textContent = tip;
@@ -117,14 +132,14 @@
   let observer;
   function refresh() {
     document.querySelectorAll(selector).forEach(updateHint);
-    if (settings.enabled && document.body) scan(document.body);
+    if (settings.enabled && siteEnabled() && document.body) scan(document.body);
   }
   chrome.storage.local.get(settings).then(data => {
     settings = data;
     refresh();
     let queue = new Set(), scheduled = false;
     observer = new MutationObserver(records => {
-      if (!settings.enabled) return;
+      if (!settings.enabled || !siteEnabled()) return;
       for (const record of records) {
         if (record.type === 'characterData') { seen.delete(record.target); queue.add(record.target); }
         else record.addedNodes.forEach(n => { if (!(n.nodeType === 1 && n.matches(selector))) queue.add(n); });
@@ -138,7 +153,7 @@
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    for (const key of ['salary', 'weekly', 'enabled']) if (changes[key]) settings[key] = changes[key].newValue;
+    for (const key of ['salary', 'weekly', 'daily', 'enabled', 'disabledSites', 'customSites']) if (changes[key]) settings[key] = changes[key].newValue;
     refresh();
   });
 })();

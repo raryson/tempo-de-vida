@@ -1,14 +1,52 @@
 {
   "manifest_version": 3,
   "name": "Tempo de Compra",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Mostra o tempo de trabalho equivalente aos preços em reais nas páginas.",
-  "permissions": ["storage"],
-  "action": { "default_popup": "popup.html", "default_title": "Tempo de Compra" },
-  "content_scripts": [{
-    "matches": ["http://*/*", "https://*/*"],
-    "js": ["content.js"],
-    "run_at": "document_idle"
-  }],
-  "icons": { "192": "icon-192.png" }
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tempo de Compra"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.mercadolivre.com.br/*",
+        "*://*.amazon.com.br/*",
+        "*://*.shopee.com.br/*",
+        "*://*.magazineluiza.com.br/*",
+        "*://*.magalu.com/*",
+        "*://*.casasbahia.com.br/*",
+        "*://*.americanas.com.br/*",
+        "*://*.kabum.com.br/*",
+        "*://*.aliexpress.com/*",
+        "*://*.shein.com/*",
+        "*://*.temu.com/*",
+        "*://*.carrefour.com.br/*",
+        "*://*.ponto.com.br/*",
+        "*://*.fastshop.com.br/*",
+        "*://*.terabyteshop.com.br/*",
+        "*://*.pichau.com.br/*",
+        "*://*.netshoes.com.br/*",
+        "*://*.centauro.com.br/*",
+        "*://*.renner.com.br/*",
+        "*://*.rihappy.com.br/*"
+      ],
+      "js": [
+        "sites.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "192": "icon-192.png"
+  }
 }

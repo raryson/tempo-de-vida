@@ -1,0 +1,22 @@
+globalThis.TEMPO_SITES = [
+  ['Mercado Livre', 'mercadolivre.com.br'],
+  ['Amazon Brasil', 'amazon.com.br'],
+  ['Shopee', 'shopee.com.br'],
+  ['Magalu', 'magazineluiza.com.br'],
+  ['Magalu (app web)', 'magalu.com'],
+  ['Casas Bahia', 'casasbahia.com.br'],
+  ['Americanas', 'americanas.com.br'],
+  ['KaBuM!', 'kabum.com.br'],
+  ['AliExpress', 'aliexpress.com'],
+  ['Shein', 'shein.com'],
+  ['Temu', 'temu.com'],
+  ['Carrefour', 'carrefour.com.br'],
+  ['Ponto', 'ponto.com.br'],
+  ['Fast Shop', 'fastshop.com.br'],
+  ['Terabyte', 'terabyteshop.com.br'],
+  ['Pichau', 'pichau.com.br'],
+  ['Netshoes', 'netshoes.com.br'],
+  ['Centauro', 'centauro.com.br'],
+  ['Renner', 'renner.com.br'],
+  ['Ri Happy', 'rihappy.com.br']
+];

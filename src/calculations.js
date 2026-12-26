@@ -15,3 +15,13 @@ export function duration(hours) {
   const h = Math.floor(mins / 60), m = mins % 60;
   return `${h} h${m ? ` ${m} min` : ''}`;
 }
+export function workdayDuration(hours, dailyHours) {
+  if (!(Number.isFinite(hours) && hours >= 0 && Number.isFinite(dailyHours) && dailyHours > 0 && dailyHours <= 24)) return '—';
+  const minutes = Math.round(hours * 60);
+  const dayMinutes = Math.round(dailyHours * 60);
+  if (!dayMinutes) return '—';
+  const days = Math.floor(minutes / dayMinutes);
+  if (!days) return duration(hours);
+  const rest = minutes % dayMinutes;
+  return (days === 1 ? '1 dia' : days + ' dias') + (rest ? ' e ' + duration(rest / 60) : '');
+}

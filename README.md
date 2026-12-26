@@ -24,12 +24,18 @@ O reconhecimento usa Tesseract.js localmente. Após a primeira visita à versão
 
 Horas mensais estimadas = horas semanais × 52 ÷ 12. Valor por hora = salário mensal ÷ horas mensais. Tempo da compra = preço ÷ valor por hora. Percentual = preço ÷ salário × 100.
 
+O campo de horas por dia define a duração de um dia de trabalho. Com uma jornada de 8 horas, por exemplo, 17 horas e 20 minutos equivalem a 2 dias e 1 hora e 20 minutos de trabalho.
+
 Os valores iniciais são exemplos editáveis. A leitura pode falhar com reflexos, imagens desfocadas ou vários preços na mesma imagem.
 
 ## Extensão para Chrome e Edge
 
 O botão “Baixar extensão” no app fornece um ZIP. Extraia o arquivo, abra a página de extensões do navegador, ative o modo de desenvolvedor e selecione “Carregar sem compactação”. Escolha a pasta extraída. Abra o ícone da extensão para informar salário mensal e horas semanais.
 
-A extensão mostra um relógio ao lado dos preços em reais encontrados em texto nas páginas. Passe o mouse ou selecione o relógio para ver o tempo estimado. Os dados ficam no armazenamento local da extensão e são configurados separadamente do app. Preços em imagens ou divididos entre elementos da página podem não ser reconhecidos.
+A extensão mostra o tempo ao lado dos preços em reais em uma lista inicial de 20 domínios de lojas. Em “Sites onde mostrar”, é possível desativar lojas ou adicionar outros domínios. A inclusão de um site adicional solicita acesso ao domínio escolhido. Recarregue a página após adicioná-lo.
+
+Passe o mouse ou selecione o indicador para ver a jornada diária usada. Os dados ficam no armazenamento local da extensão e são configurados separadamente do app. Preços em imagens ou divididos entre elementos da página podem não ser reconhecidos.
+
+A seleção inicial considera marketplaces e varejistas brasileiros, com referência nos levantamentos da [Conversion](https://www.conversion.com.br/blog/o-que-e-ecommerce) e da [Nuvemshop](https://www.nuvemshop.com.br/blog/empresas-de-ecommerce/). A lista de domínios está em `extension/sites.js`.
 
 Para gerar o ZIP manualmente, execute `npm run package:extension`. O comando também é executado antes da compilação. A instalação pelo ZIP destina-se a navegadores de desktop com suporte a extensões Chromium.

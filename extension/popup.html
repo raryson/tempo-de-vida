@@ -4,6 +4,13 @@
 <form id="settings">
   <label for="salary">Salário mensal (R$)</label><input id="salary" inputmode="decimal" required placeholder="3500,00">
   <label for="weekly">Horas por semana</label><input id="weekly" inputmode="decimal" required placeholder="40">
+  <label for="daily">Horas por dia</label><input id="daily" inputmode="decimal" required placeholder="8">
   <label class="toggle"><input type="checkbox" id="enabled" checked> Mostrar preços nas páginas</label>
   <button type="submit">Salvar</button>
-</form><p id="status" role="status"></p><script src="popup.js"></script></body></html>
+</form><p id="status" role="status"></p>
+<details><summary>Sites onde mostrar</summary>
+  <p>As lojas abaixo vêm ativadas. Adicione outros domínios se desejar.</p>
+  <form id="add-site"><label for="domain">Novo site</label><input id="domain" placeholder="loja.com.br" required><button type="submit">Adicionar site</button></form>
+  <p id="site-status" role="status"></p><div id="sites"></div>
+</details>
+<script src="sites.js"></script><script src="popup.js"></script></body></html>
