@@ -81,3 +81,12 @@ footer span{padding:0 4px}
  .section-head{margin-top:22px}h2{font-size:23px}.saved{font-size:0}.grid{grid-template-columns:1fr;gap:12px}.card,.result{padding:18px;border-radius:17px}.result{margin-top:12px}.metrics{gap:0}.metrics>div{padding:0 8px}.metrics small{font-size:10px}.metrics strong{font-size:19px;letter-spacing:-.7px}.formula{align-items:flex-start}
 }
 @media(max-width:420px){.dial{display:none}.hero{min-height:170px}}
+.install-banner{display:flex;align-items:center;gap:13px;background:#e5efd7;border:1px solid #cbdcb7;border-radius:16px;padding:14px 16px;margin-top:16px;position:relative}
+.install-icon{width:40px;height:40px;display:grid;place-items:center;background:#d3e7b7;border-radius:12px;color:#315b36;flex-shrink:0}
+.install-copy{flex:1}.install-copy b{font-size:15px}.install-copy p,.extension-card p{font-size:13px;color:#536750}
+.install-button{background:#204d39;color:white;border:0}.dismiss{border:0;background:transparent;color:#536750;font-size:22px;min-height:32px;padding:2px 8px}
+.install-help{margin-top:8px}
+.extension-card{margin-top:18px;border:1px solid #dfe3d6;border-radius:18px;background:#fffefa;padding:20px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.extension-card>div{flex:1;min-width:190px}.download{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:10px;font-weight:650;font-size:14px;text-decoration:none}
+.extension-card details{width:100%;font-size:13px;color:#536750}.extension-card summary{cursor:pointer;font-weight:600}.extension-card details p{margin-top:6px}
+@media(max-width:600px){.install-banner{flex-wrap:wrap;padding:12px}.install-copy{min-width:175px;padding-right:18px}.install-button{margin-left:53px}.dismiss{position:absolute;right:5px;top:5px}.extension-card{padding:18px}}

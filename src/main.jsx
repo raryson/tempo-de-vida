@@ -37,6 +37,35 @@ const number = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 function readSaved() {
   try { return JSON.parse(localStorage.getItem('tempo-inputs')) || {}; } catch { return {}; }
 }
+function InstallBanner() {
+  const [prompt, setPrompt] = useState(null);
+  const [dismissed, setDismissed] = useState(() => localStorage.getItem('tempo-install-dismissed') === 'yes');
+  const [help, setHelp] = useState(false);
+  const [installed, setInstalled] = useState(() => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+  useEffect(() => {
+    const onPrompt = e => { e.preventDefault(); setPrompt(e); };
+    const onInstalled = () => { setInstalled(true); setPrompt(null); };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => { window.removeEventListener('beforeinstallprompt', onPrompt); window.removeEventListener('appinstalled', onInstalled); };
+  }, []);
+  async function install() {
+    if (!prompt) { setHelp(!help); return; }
+    await prompt.prompt();
+    const choice = await prompt.userChoice;
+    if (choice.outcome === 'accepted') setInstalled(true);
+    setPrompt(null);
+  }
+  if (installed || dismissed) return null;
+  return <aside className="install-banner">
+    <span className="install-icon"><Icon name="upload" size={22}/></span>
+    <div className="install-copy"><b>Leve o app no celular</b><p>Instale o Tempo de Compra na tela inicial e use também offline.</p>
+      {help && <p className="install-help">No iPhone, abra no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. No Android, abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”.</p>}
+    </div>
+    <button className="install-button" onClick={install}>{prompt ? 'Instalar app' : help ? 'Ocultar ajuda' : 'Como instalar'}</button>
+    <button className="dismiss" aria-label="Dispensar banner" onClick={() => { localStorage.setItem('tempo-install-dismissed','yes'); setDismissed(true); }}>×</button>
+  </aside>;
+}
 function App() {
   const [saved] = useState(readSaved);
   const [salary, setSalary] = useState(saved.salary ?? '3500');
@@ -54,7 +83,7 @@ function App() {
   const valid = sal > 0 && week > 0 && week <= 168 && Number.isFinite(sal);
   const rate = valid ? sal / monthlyHours : 0;
   const result = valid && cost >= 0 && Number.isFinite(cost);
-  useEffect(() => { localStorage.setItem('tempo-inputs', JSON.stringify({ salary, weekly, price })); }, [salary, weekly, price]);
+  useEffect(() => { try { localStorage.setItem('tempo-inputs', JSON.stringify({ salary, weekly, price })); } catch {} }, [salary, weekly, price]);
   function stopCamera() {
     active.current = false; liveRef.current = false; setLive(false);
     stream.current?.getTracks().forEach(t => t.stop()); stream.current = null;
@@ -124,6 +153,7 @@ function App() {
           <p>Transforme preços em horas de trabalho e entenda o impacto de cada compra no seu orçamento.</p>
         </div><Dial/>
       </section>
+      <InstallBanner/>
       <div className="section-head"><div><div className="kicker">SEU PAINEL</div><h2>Calculadora de custo</h2></div><span className="saved"><Icon name="check" size={15}/> Salvo neste dispositivo</span></div>
       <div className="grid">
         <section className="card profile">
@@ -158,6 +188,11 @@ function App() {
           <div><small>Da renda mensal</small><strong>{result ? number(cost / sal * 100) + '%' : '—'}</strong></div>
         </div>
         <p className="formula"><Icon name="info" size={16}/> Estimativa baseada em 52 semanas por ano e 12 meses. Use o salário líquido para uma visão do dinheiro disponível.</p>
+      </section>
+      <section className="extension-card">
+        <div><div className="kicker">NAVEGADOR</div><h3>Preços em tempo de trabalho</h3><p>Baixe a extensão para Chrome ou Edge e veja o custo ao lado dos preços em outros sites.</p></div>
+        <a className="secondary download" href="/tempo-de-compra-extensao.zip" download><Icon name="upload" size={17}/> Baixar extensão</a>
+        <details><summary>Como instalar a extensão</summary><p>Extraia o ZIP. Abra a página de extensões do Chrome ou Edge, ative o modo de desenvolvedor e escolha “Carregar sem compactação” para selecionar a pasta extraída. Clique no ícone da extensão e informe seu salário e jornada.</p></details>
       </section>
       <footer>Tempo de Compra <span>·</span> Seus dados ficam neste dispositivo.</footer>
     </main>

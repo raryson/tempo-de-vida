@@ -7,7 +7,9 @@
     "test": "node --test tests/*.test.js",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "package:extension": "node scripts/package-extension.js",
+    "prebuild": "npm run package:extension"
   },
   "keywords": [],
   "author": "",

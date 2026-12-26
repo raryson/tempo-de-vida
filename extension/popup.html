@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tempo de Compra</title><link rel="stylesheet" href="popup.css"></head>
+<body><h1>Tempo de Compra</h1><p>Configure sua jornada para calcular o tempo de cada preço.</p>
+<form id="settings">
+  <label for="salary">Salário mensal (R$)</label><input id="salary" inputmode="decimal" required placeholder="3500,00">
+  <label for="weekly">Horas por semana</label><input id="weekly" inputmode="decimal" required placeholder="40">
+  <label class="toggle"><input type="checkbox" id="enabled" checked> Mostrar preços nas páginas</label>
+  <button type="submit">Salvar</button>
+</form><p id="status" role="status"></p><script src="popup.js"></script></body></html>
