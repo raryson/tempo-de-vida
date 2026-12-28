@@ -1,6 +1,7 @@
 const byId = id => document.getElementById(id);
 const salary = byId('salary'), weekly = byId('weekly'), daily = byId('daily'), enabled = byId('enabled');
 const annualRate = byId('annual-rate'), years = byId('years');
+const funEnabled = byId('fun-enabled'), showCountries = byId('show-countries');
 const status = byId('status'), siteStatus = byId('site-status');
 let customSites = [], disabledSites = [];
 const scriptId = domain => 'tempo-custom-' + Array.from(domain, c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
@@ -40,9 +41,10 @@ function showSites() {
     list.append(row);
   }
 }
-chrome.storage.local.get({ salary: '', weekly: '40', daily: '8', annualRate: '8', years: '10', enabled: true, customSites: [], disabledSites: [] }).then(data => {
+chrome.storage.local.get({ salary: '', weekly: '40', daily: '8', annualRate: '8', years: '10', enabled: true, funEnabled: true, showCountries: true, customSites: [], disabledSites: [] }).then(data => {
   salary.value = data.salary; weekly.value = data.weekly; daily.value = data.daily; enabled.checked = data.enabled;
   annualRate.value = data.annualRate; years.value = data.years;
+  funEnabled.checked = data.funEnabled; showCountries.checked = data.showCountries;
   customSites = data.customSites; disabledSites = data.disabledSites; showSites();
 });
 byId('settings').addEventListener('submit', async e => {
@@ -56,7 +58,7 @@ byId('settings').addEventListener('submit', async e => {
     byId('annual-rate').closest('details').open = true;
     status.textContent = 'Informe taxa entre −100% e 100% e prazo inteiro de 1 a 100 anos.'; return;
   }
-  await chrome.storage.local.set({ salary: salary.value, weekly: weekly.value, daily: daily.value, annualRate: annualRate.value, years: years.value, enabled: enabled.checked });
+  await chrome.storage.local.set({ salary: salary.value, weekly: weekly.value, daily: daily.value, annualRate: annualRate.value, years: years.value, enabled: enabled.checked, funEnabled: funEnabled.checked, showCountries: showCountries.checked });
   status.textContent = 'Configurações salvas.';
 });
 byId('add-site').addEventListener('submit', async e => {
@@ -76,7 +78,7 @@ byId('add-site').addEventListener('submit', async e => {
     const origin = '*://*.' + domain + '/*';
     const granted = await chrome.permissions.request({ origins: [origin] });
     if (!granted) { siteStatus.textContent = 'A permissão para o site não foi concedida.'; return; }
-    await chrome.scripting.registerContentScripts([{ id: scriptId(domain), matches: [origin], js: ['sites.js', 'content.js'], persistAcrossSessions: true, runAt: 'document_idle' }]);
+    await chrome.scripting.registerContentScripts([{ id: scriptId(domain), matches: [origin], js: ['sites.js', 'comparison.js', 'content.js'], persistAcrossSessions: true, runAt: 'document_idle' }]);
     customSites = [...customSites, domain];
     await chrome.storage.local.set({ customSites });
     byId('domain').value = '';

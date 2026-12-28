@@ -106,3 +106,13 @@ footer span{padding:0 4px}
 .projection-bar span{display:block;height:100%;background:#648b46;border-radius:8px}
 .projection-note{font-size:12px;color:#61715d;margin-top:14px}
 @media(max-width:700px){.opportunity{padding:18px;border-radius:17px;margin-top:12px}.projection-grid{grid-template-columns:1fr}.projection-inputs{gap:8px}.projection-card{padding:13px}}
+.fun-message{display:inline-flex;background:#dcebc8;color:#315b36;border-radius:10px;padding:8px 12px;margin-top:12px;font-size:14px;font-weight:700}
+.fun-toggle{display:flex;align-items:center;gap:6px;color:#61715d;font-weight:500;font-size:12px;margin-top:8px}
+.fun-note{font-size:11px;color:#61715d}
+.world-grid,.reference-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.world-card h3{margin:4px 0 10px}.world-card dl{font-size:12px;margin:12px 0}
+.world-card dl div{padding:5px 0;border-top:1px solid #dce5d2}.world-card dt{color:#61715d}.world-card dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.world-card a,.world-meta a{font-size:12px;color:#365e43}.world-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px;font-size:13px;color:#526650}
+.world-settings{margin-top:14px;color:#526650;font-size:13px}.world-settings summary{cursor:pointer;font-weight:650}.world-settings p{margin:8px 0}.world-settings .field{max-width:360px}.world-settings button{margin-top:10px}
+@media(max-width:900px){.world-grid,.reference-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.world-grid,.reference-inputs{grid-template-columns:1fr}}

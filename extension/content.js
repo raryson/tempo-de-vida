@@ -1,9 +1,10 @@
 (() => {
   const hostname = location.hostname;
-  let settings = { salary: '', weekly: '40', daily: '8', annualRate: '8', years: '10', enabled: true, disabledSites: [], customSites: [] };
+  let settings = { salary: '', weekly: '40', daily: '8', annualRate: '8', funEnabled: true, showCountries: true, years: '10', enabled: true, disabledSites: [], customSites: [] };
   const seen = new WeakSet();
   const priceElements = new WeakMap();
   let activeTip = null;
+  let hideTimer = null;
   const selector = 'tempo-price-hint';
   const priceSelector = '.andes-money-amount, .poly-price__current, .price-tag';
   const excluded = 'script,style,noscript,textarea,input,select,option,code,pre,[contenteditable],tempo-price-hint';
@@ -67,8 +68,15 @@
     if (activeTip === hint) activeTip = null;
   }
   function showTip(hint) {
+    clearTimeout(hideTimer);
     if (activeTip && activeTip !== hint) hideTip(activeTip);
     activeTip = hint; positionTip(hint);
+  }
+  function scheduleHide(hint) {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      if (!hint.classList.contains('open') && document.activeElement !== hint) hideTip(hint);
+    }, 200);
   }
   window.addEventListener('scroll', () => { if (activeTip?.isConnected) positionTip(activeTip); }, true);
   window.addEventListener('resize', () => { if (activeTip?.isConnected) positionTip(activeTip); });
@@ -98,8 +106,39 @@
       row.append(label, value, detail); rows.append(row);
       descriptions.push(year + ' anos: ' + currency(future));
     }
+    const fun = tip.querySelector('.tip-fun');
+    const daily = Number(String(settings.daily).replace(',', '.'));
+    fun.textContent = settings.funEnabled && rate ? TempoComparison.playfulMessage(amount / rate, daily) : '';
+    fun.hidden = !fun.textContent;
+    const countries = tip.querySelector('.tip-countries');
+    countries.replaceChildren(); countries.hidden = !settings.showCountries || !rate;
+    if (!countries.hidden) {
+      const rows = TempoComparison.compare({ price: amount, salary: decimal(settings.salary), weekly: Number(String(settings.weekly).replace(',', '.')) });
+      const heading = document.createElement('strong'); heading.textContent = 'Comparação internacional'; countries.append(heading);
+      for (const row of rows.filter(r => r.id !== 'BR')) {
+        const line = document.createElement('div'); line.className = 'tip-row';
+        const name = document.createElement('span'); name.textContent = row.name;
+        const time = document.createElement('strong'); time.textContent = workHoursText(row.hours, daily);
+        const detail = document.createElement('small');
+        const fmt = n => n.toLocaleString('pt-BR', { style: 'currency', currency: row.currency });
+        detail.textContent = 'Preço ' + fmt(row.localPrice) + ' · salário/mês ' + fmt(row.monthlySalary);
+        line.append(name, time, detail); countries.append(line);
+        descriptions.push(row.name + ': ' + time.textContent);
+      }
+      const note = document.createElement('small');
+      note.textContent = 'Mesmo múltiplo do mínimo brasileiro. Pisos de 2026; câmbio ' + TempoComparison.snapshotDate.split('-').reverse().join('/') + '. ExchangeRate-API.';
+      countries.append(note);
+    }
     hint.setAttribute('aria-label', (rate ? 'Tempo de trabalho: ' + text : 'Configure salário e jornada') + '. Compra ' + currency(amount) + '. Projeção a ' + annual + '% ao ano. ' + descriptions.join('. '));
     hint.shadowRoot.querySelector('.label').textContent = text || 'Configurar';
+  }
+  function workHoursText(hours, daily) {
+    const minutes = Math.round(hours * 60), dayMinutes = Math.round(daily * 60);
+    if (dayMinutes > 0 && daily <= 24 && minutes >= dayMinutes) {
+      const days = Math.floor(minutes / dayMinutes), rest = minutes % dayMinutes;
+      return (days === 1 ? '1 dia' : days + ' dias') + (rest ? ' e ' + hoursText(rest) : '');
+    }
+    return hoursText(minutes);
   }
   function makeHint(amount) {
     const hint = document.createElement(selector);
@@ -111,17 +150,19 @@
       :host{display:inline-block;position:relative;vertical-align:baseline;margin:0 3px;z-index:1;font:600 13px/1 system-ui,sans-serif;color:#204d39}
       :host([hidden]){display:none}
       .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:12px;background:#e0efc8;border:1px solid #87a96d;color:#204d39;cursor:help;box-sizing:border-box;white-space:nowrap}
-      .tip{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(270px,calc(100vw - 20px));white-space:normal;padding:12px;border-radius:12px;background:#153e35;color:white;font:500 12px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px #0004;pointer-events:none;text-align:left;box-sizing:border-box}
+      .tip{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(290px,calc(100vw - 20px));max-height:min(560px,calc(100vh - 16px));overflow:auto;overscroll-behavior:contain;white-space:normal;padding:12px;border-radius:12px;background:#153e35;color:white;font:500 12px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px #0004;text-align:left;box-sizing:border-box}
       .tip.below{bottom:auto;top:calc(100% + 7px)}
       :host(.top-layer) .tip{display:none;position:fixed;inset:auto;transform:none;margin:0}
       :host(.top-layer) .tip:popover-open{display:block}
       .tip-time,.tip-rate{display:block;font-weight:700}.tip-base,.tip-note{display:block;color:#cbdcc8;font-size:11px}.tip-rows{display:block}
       .tip-rate{margin:8px 0 4px;color:#d3f291}.tip-row{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:4px 0;border-top:1px solid #ffffff25}
       .tip-row small{width:100%;color:#cbdcc8;font-size:10px}.tip-note{margin-top:5px}
+      .tip-fun{display:block;color:#d3f291;margin-top:5px;font-weight:700}.tip-fun[hidden],.tip-countries[hidden]{display:none}
+      .tip-countries{display:block;margin-top:9px}.tip-countries>strong,.tip-countries>small{display:block}.tip-countries>small{color:#cbdcc8;font-size:10px}
       :host(:hover),:host(:focus),:host(.open){z-index:2147483646}
       :host(:not(.top-layer):hover) .tip,:host(:not(.top-layer):focus) .tip,:host(.open:not(.top-layer)) .tip{display:block}
       svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
-    </style><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg><span class="label"></span></span><span class="tip" role="tooltip"><span class="tip-time"></span><span class="tip-base"></span><span class="tip-rate"></span><span class="tip-rows"></span><span class="tip-note">Simulação com aporte único e juros compostos anuais. Sem inflação, impostos ou taxas.</span></span>`;
+    </style><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg><span class="label"></span></span><span class="tip" role="tooltip"><span class="tip-time"></span><span class="tip-fun" hidden></span><span class="tip-base"></span><span class="tip-rate"></span><span class="tip-rows"></span><span class="tip-note">Simulação com aporte único e juros compostos anuais. Sem inflação, impostos ou taxas.</span><span class="tip-countries" hidden></span></span>`;
     const tip = root.querySelector('.tip');
     if (typeof tip.showPopover === 'function') { tip.setAttribute('popover', 'manual'); hint.classList.add('top-layer'); }
     function toggleTip() {
@@ -129,7 +170,9 @@
       if (hint.classList.contains('open')) showTip(hint); else hideTip(hint);
     }
     hint.addEventListener('mouseenter', () => showTip(hint));
-    hint.addEventListener('mouseleave', () => { if (!hint.classList.contains('open') && document.activeElement !== hint) hideTip(hint); });
+    hint.addEventListener('mouseleave', () => scheduleHide(hint));
+    tip.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    tip.addEventListener('mouseleave', () => scheduleHide(hint));
     hint.addEventListener('focus', () => showTip(hint));
     hint.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleTip(); });
     hint.addEventListener('blur', () => { hint.classList.remove('open'); hideTip(hint); });
@@ -224,7 +267,7 @@
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    for (const key of ['salary', 'weekly', 'daily', 'annualRate', 'years', 'enabled', 'disabledSites', 'customSites']) if (changes[key]) settings[key] = changes[key].newValue;
+    for (const key of ['salary', 'weekly', 'daily', 'annualRate', 'years', 'funEnabled', 'showCountries', 'enabled', 'disabledSites', 'customSites']) if (changes[key]) settings[key] = changes[key].newValue;
     refresh();
   });
 })();

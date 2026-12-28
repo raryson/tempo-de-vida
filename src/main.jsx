@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createWorker, PSM } from 'tesseract.js';
 import { parsePrice, extractPrice, duration, workdayDuration } from './calculations.js';
 import Opportunity from './Opportunity.jsx';
+import WorldComparison from './WorldComparison.jsx';
 import './style.css';
 
 const paths = {
@@ -72,6 +73,7 @@ function App() {
   const [salary, setSalary] = useState(saved.salary ?? '3500');
   const [weekly, setWeekly] = useState(saved.weekly ?? '40');
   const [daily, setDaily] = useState(saved.daily ?? '8');
+  const [fun, setFun] = useState(saved.fun ?? true);
   const [price, setPrice] = useState(saved.price ?? '29,90');
   const [camera, setCamera] = useState(false);
   const [live, setLive] = useState(false);
@@ -87,7 +89,7 @@ function App() {
   const valid = sal > 0 && week > 0 && week <= 168 && Number.isFinite(sal);
   const rate = valid ? sal / monthlyHours : 0;
   const result = valid && validDay && cost >= 0 && Number.isFinite(cost);
-  useEffect(() => { try { localStorage.setItem('tempo-inputs', JSON.stringify({ salary, weekly, daily, price })); } catch {} }, [salary, weekly, daily, price]);
+  useEffect(() => { try { localStorage.setItem('tempo-inputs', JSON.stringify({ salary, weekly, daily, price, fun })); } catch {} }, [salary, weekly, daily, price, fun]);
   function stopCamera() {
     active.current = false; liveRef.current = false; setLive(false);
     stream.current?.getTracks().forEach(t => t.stop()); stream.current = null;
@@ -195,8 +197,12 @@ function App() {
           <div><small>Da renda mensal</small><strong>{result ? number(cost / sal * 100) + '%' : '—'}</strong></div>
         </div>
         <p className="formula"><Icon name="info" size={16}/> Dias de trabalho usam sua jornada diária. O valor por hora considera 52 semanas por ano e 12 meses. Use o salário líquido para estimar o dinheiro disponível.</p>
+        {fun && result && <div className="fun-message">{globalThis.TempoComparison.playfulMessage(cost / rate, day)}</div>}
+        <label className="fun-toggle"><input type="checkbox" checked={fun} onChange={e=>setFun(e.target.checked)}/> Mostrar mensagens divertidas</label>
+        <p className="fun-note">As frases usam faixas ilustrativas de jornada. O valor de uma compra depende da sua utilidade e do seu orçamento.</p>
       </section>
       <Opportunity price={cost}/>
+      <WorldComparison price={cost} salary={sal} weekly={week} daily={day}/>
       <section className="extension-card">
         <div><div className="kicker">NAVEGADOR</div><h3>Preços em tempo de trabalho</h3><p>Baixe a extensão para Chrome ou Edge e veja o custo ao lado dos preços em outros sites.</p></div>
         <a className="secondary download" href="/tempo-de-compra-extensao.zip" download><Icon name="upload" size={17}/> Baixar extensão</a>

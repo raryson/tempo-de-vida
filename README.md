@@ -28,6 +28,14 @@ O campo de horas por dia define a duração de um dia de trabalho. Com uma jorna
 
 O simulador de custo de oportunidade projeta o preço da compra com juros compostos anuais. A taxa e o prazo personalizado ficam salvos localmente. Os resultados são nominais e desconsideram inflação, impostos, taxas e aportes adicionais.
 
+## Comparação internacional
+
+A comparação aplica o múltiplo do salário mínimo brasileiro ao piso de referência de cada país e converte o preço em reais usando o câmbio. O salário informado é tratado como bruto na simulação, com opção de informar um valor bruto separado. A jornada semanal e diária é mantida nos cenários. O resultado não representa uma pesquisa de preços locais nem o salário médio da população.
+
+Os pisos de referência são de 2026. Estados Unidos usa o piso federal por hora, China usa Xangai e Paraguai usa o piso para atividades gerais. As fontes oficiais estão vinculadas no app. É possível editar os pisos no app. A cotação inicial é de 28/12/2026 e pode ser atualizada mediante clique pelo serviço ExchangeRate-API. A extensão usa o conjunto de referências inicial e informa a data na tooltip.
+
+As mensagens divertidas usam faixas ilustrativas de jornada. Uma referência sobre a percepção econômica do tempo é [DeVoe e Pfeffer, 2007](https://doi.org/10.1016/j.obhdp.2006.05.003), que não estabelece um limite ideal para compras.
+
 Os valores iniciais são exemplos editáveis. A leitura pode falhar com reflexos, imagens desfocadas ou vários preços na mesma imagem.
 
 ## Extensão para Chrome e Edge

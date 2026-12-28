@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 
 const content = readFileSync('extension/content.js', 'utf8');
 const sites = readFileSync('extension/sites.js', 'utf8');
+const comparison = readFileSync('extension/comparison.js', 'utf8');
 const tick = () => new Promise(resolve => setTimeout(resolve, 35));
 
 test('mostra configuração e calcula preço com centavos separados', async () => {
@@ -18,7 +19,7 @@ test('mostra configuração e calcula preço com centavos separados', async () =
     onChanged: { addListener: fn => { change = fn; } }
   } };
   try {
-    dom.window.eval(sites); dom.window.eval(content);
+    dom.window.eval(sites); dom.window.eval(comparison); dom.window.eval(content);
     await tick();
     let hints = [...dom.window.document.querySelectorAll('tempo-price-hint')];
     assert.equal(hints.length, 2);
@@ -42,7 +43,7 @@ test('não mostra valores em sites fora da lista e respeita lojas desativadas', 
       onChanged: { addListener() {} }
     } };
     try {
-      dom.window.eval(sites); dom.window.eval(content); await tick();
+      dom.window.eval(sites); dom.window.eval(comparison); dom.window.eval(content); await tick();
       assert.equal(dom.window.document.querySelectorAll('tempo-price-hint').length, 0);
     } finally { dom.window.close(); }
   }
@@ -52,7 +53,7 @@ test('não mostra valores em sites fora da lista e respeita lojas desativadas', 
     onChanged: { addListener() {} }
   } };
   try {
-    dom.window.eval(sites); dom.window.eval(content); await tick();
+    dom.window.eval(sites); dom.window.eval(comparison); dom.window.eval(content); await tick();
     assert.equal(dom.window.document.querySelectorAll('tempo-price-hint').length, 0);
   } finally { dom.window.close(); }
 });
@@ -64,9 +65,9 @@ test('tooltip mostra projeções e atualiza taxa e prazo', async () => {
     onChanged: { addListener: fn => { change = fn; } }
   } };
   try {
-    dom.window.eval(sites); dom.window.eval(content); await tick();
+    dom.window.eval(sites); dom.window.eval(comparison); dom.window.eval(content); await tick();
     const hint = dom.window.document.querySelector('tempo-price-hint');
-    const rows = () => [...hint.shadowRoot.querySelectorAll('.tip-row')];
+    const rows = () => [...hint.shadowRoot.querySelectorAll('.tip-rows .tip-row')];
     assert.equal(rows().length, 3);
     assert.match(rows()[0].textContent, /20 anos.*1\.398,29/);
     assert.match(rows()[1].textContent, /30 anos.*3\.018,80/);

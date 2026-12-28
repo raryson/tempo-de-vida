@@ -1,12 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Tempo de Compra",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Mostra o tempo de trabalho equivalente aos preços em reais nas páginas.",
   "permissions": [
     "storage",
     "scripting"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "optional_host_permissions": [
     "https://*/*",
     "http://*/*"
@@ -41,6 +44,7 @@
       ],
       "js": [
         "sites.js",
+        "comparison.js",
         "content.js"
       ],
       "run_at": "document_idle"
