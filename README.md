@@ -26,6 +26,8 @@ Horas mensais estimadas = horas semanais × 52 ÷ 12. Valor por hora = salário 
 
 O campo de horas por dia define a duração de um dia de trabalho. Com uma jornada de 8 horas, por exemplo, 17 horas e 20 minutos equivalem a 2 dias e 1 hora e 20 minutos de trabalho.
 
+O simulador de custo de oportunidade projeta o preço da compra com juros compostos anuais. A taxa e o prazo personalizado ficam salvos localmente. Os resultados são nominais e desconsideram inflação, impostos, taxas e aportes adicionais.
+
 Os valores iniciais são exemplos editáveis. A leitura pode falhar com reflexos, imagens desfocadas ou vários preços na mesma imagem.
 
 ## Extensão para Chrome e Edge
