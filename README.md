@@ -38,6 +38,8 @@ A extensão mostra o tempo ao lado dos preços em reais em uma lista inicial de 
 
 Passe o mouse ou selecione o indicador para ver a jornada diária usada. Os dados ficam no armazenamento local da extensão e são configurados separadamente do app. Preços em imagens ou divididos entre elementos da página podem não ser reconhecidos.
 
+A tooltip também mostra o valor futuro estimado da compra em 20 e 30 anos e no prazo personalizado. Em “Projeção de investimento”, configure a taxa anual hipotética e o prazo. A simulação considera um aporte único com juros compostos anuais e desconsidera inflação, impostos e taxas.
+
 A seleção inicial considera marketplaces e varejistas brasileiros, com referência nos levantamentos da [Conversion](https://www.conversion.com.br/blog/o-que-e-ecommerce) e da [Nuvemshop](https://www.nuvemshop.com.br/blog/empresas-de-ecommerce/). A lista de domínios está em `extension/sites.js`.
 
 Para gerar o ZIP manualmente, execute `npm run package:extension`. O comando também é executado antes da compilação. A instalação pelo ZIP destina-se a navegadores de desktop com suporte a extensões Chromium.

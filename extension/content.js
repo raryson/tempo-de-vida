@@ -1,8 +1,9 @@
 (() => {
   const hostname = location.hostname;
-  let settings = { salary: '', weekly: '40', daily: '8', enabled: true, disabledSites: [], customSites: [] };
+  let settings = { salary: '', weekly: '40', daily: '8', annualRate: '8', years: '10', enabled: true, disabledSites: [], customSites: [] };
   const seen = new WeakSet();
   const priceElements = new WeakMap();
+  let activeTip = null;
   const selector = 'tempo-price-hint';
   const priceSelector = '.andes-money-amount, .poly-price__current, .price-tag';
   const excluded = 'script,style,noscript,textarea,input,select,option,code,pre,[contenteditable],tempo-price-hint';
@@ -35,15 +36,70 @@
     const allowed = [...(globalThis.TEMPO_SITES || []).map(([, domain]) => domain), ...(settings.customSites || [])];
     return allowed.some(matches) && !(settings.disabledSites || []).some(matches);
   }
+  const currency = value => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  function projectionSettings() {
+    const rate = Number(String(settings.annualRate).replace(',', '.'));
+    const years = Number(settings.years);
+    return {
+      rate: String(settings.annualRate).trim() && Number.isFinite(rate) && rate >= -100 && rate <= 100 ? rate : 8,
+      years: Number.isInteger(years) && years >= 1 && years <= 100 ? years : 10
+    };
+  }
+  function positionTip(hint) {
+    const tip = hint.shadowRoot.querySelector('.tip');
+    const rect = hint.getBoundingClientRect();
+    if (hint.classList.contains('top-layer')) {
+      if (!tip.matches(':popover-open')) tip.showPopover();
+      const box = tip.getBoundingClientRect();
+      const left = Math.max(8, Math.min(window.innerWidth - box.width - 8, rect.left + rect.width / 2 - box.width / 2));
+      const top = rect.top >= box.height + 12 ? rect.top - box.height - 7 : Math.min(window.innerHeight - box.height - 8, rect.bottom + 7);
+      tip.style.left = left + 'px'; tip.style.top = Math.max(8, top) + 'px';
+      return;
+    }
+    const width = Math.min(270, window.innerWidth - 20);
+    const center = Math.max(width / 2 + 8, Math.min(window.innerWidth - width / 2 - 8, rect.left + rect.width / 2));
+    tip.style.left = (center - rect.left) + 'px';
+    tip.classList.toggle('below', rect.top < tip.offsetHeight + 12);
+  }
+  function hideTip(hint) {
+    const tip = hint.shadowRoot.querySelector('.tip');
+    if (hint.classList.contains('top-layer') && tip.matches(':popover-open')) tip.hidePopover();
+    if (activeTip === hint) activeTip = null;
+  }
+  function showTip(hint) {
+    if (activeTip && activeTip !== hint) hideTip(activeTip);
+    activeTip = hint; positionTip(hint);
+  }
+  window.addEventListener('scroll', () => { if (activeTip?.isConnected) positionTip(activeTip); }, true);
+  window.addEventListener('resize', () => { if (activeTip?.isConnected) positionTip(activeTip); });
   function updateHint(hint) {
     const rate = hourlyRate();
     hint.hidden = !settings.enabled || !siteEnabled();
-    if (hint.hidden) return;
-    const text = rate ? timeText(Number(hint.dataset.amount), rate) : '';
-    const tip = rate ? 'Tempo de trabalho: ' + text + ' · jornada de ' + settings.daily + ' h/dia' : 'Clique no ícone da extensão e salve seu salário e jornada.';
-    hint.setAttribute('aria-label', tip);
+    if (hint.hidden) { hideTip(hint); return; }
+    const amount = Number(hint.dataset.amount);
+    const text = rate ? timeText(amount, rate) : '';
+    const { rate: annual, years } = projectionSettings();
+    const horizons = [...new Set([20, 30, years])];
+    const tip = hint.shadowRoot.querySelector('.tip');
+    tip.querySelector('.tip-time').textContent = rate ? 'Tempo de trabalho: ' + text + ' · ' + settings.daily + ' h/dia' : 'Configure salário e jornada no ícone da extensão.';
+    tip.querySelector('.tip-base').textContent = 'Valor da compra ' + currency(amount);
+    tip.querySelector('.tip-rate').textContent = 'Se investido a ' + annual.toLocaleString('pt-BR') + '% ao ano';
+    const rows = tip.querySelector('.tip-rows');
+    rows.replaceChildren();
+    const descriptions = [];
+    for (const year of horizons) {
+      const future = amount * Math.pow(1 + annual / 100, year);
+      if (!Number.isFinite(future)) continue;
+      const gain = future - amount;
+      const row = document.createElement('div'); row.className = 'tip-row';
+      const label = document.createElement('span'); label.textContent = year + ' anos';
+      const value = document.createElement('strong'); value.textContent = currency(future);
+      const detail = document.createElement('small'); detail.textContent = 'Variação ' + (gain >= 0 ? '+' : '') + currency(gain);
+      row.append(label, value, detail); rows.append(row);
+      descriptions.push(year + ' anos: ' + currency(future));
+    }
+    hint.setAttribute('aria-label', (rate ? 'Tempo de trabalho: ' + text : 'Configure salário e jornada') + '. Compra ' + currency(amount) + '. Projeção a ' + annual + '% ao ano. ' + descriptions.join('. '));
     hint.shadowRoot.querySelector('.label').textContent = text || 'Configurar';
-    hint.shadowRoot.querySelector('.tip').textContent = tip;
   }
   function makeHint(amount) {
     const hint = document.createElement(selector);
@@ -55,14 +111,29 @@
       :host{display:inline-block;position:relative;vertical-align:baseline;margin:0 3px;z-index:1;font:600 13px/1 system-ui,sans-serif;color:#204d39}
       :host([hidden]){display:none}
       .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:12px;background:#e0efc8;border:1px solid #87a96d;color:#204d39;cursor:help;box-sizing:border-box;white-space:nowrap}
-      .tip{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 10px;border-radius:8px;background:#153e35;color:white;font:600 13px/1.3 system-ui,sans-serif;box-shadow:0 3px 10px #0003;pointer-events:none}
+      .tip{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(270px,calc(100vw - 20px));white-space:normal;padding:12px;border-radius:12px;background:#153e35;color:white;font:500 12px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px #0004;pointer-events:none;text-align:left;box-sizing:border-box}
+      .tip.below{bottom:auto;top:calc(100% + 7px)}
+      :host(.top-layer) .tip{display:none;position:fixed;inset:auto;transform:none;margin:0}
+      :host(.top-layer) .tip:popover-open{display:block}
+      .tip-time,.tip-rate{display:block;font-weight:700}.tip-base,.tip-note{display:block;color:#cbdcc8;font-size:11px}.tip-rows{display:block}
+      .tip-rate{margin:8px 0 4px;color:#d3f291}.tip-row{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:4px 0;border-top:1px solid #ffffff25}
+      .tip-row small{width:100%;color:#cbdcc8;font-size:10px}.tip-note{margin-top:5px}
       :host(:hover),:host(:focus),:host(.open){z-index:2147483646}
-      :host(:hover) .tip,:host(:focus) .tip,:host(.open) .tip{display:block}
+      :host(:not(.top-layer):hover) .tip,:host(:not(.top-layer):focus) .tip,:host(.open:not(.top-layer)) .tip{display:block}
       svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
-    </style><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg><span class="label"></span></span><span class="tip" role="tooltip"></span>`;
-    hint.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); hint.classList.toggle('open'); });
-    hint.addEventListener('blur', () => hint.classList.remove('open'));
-    hint.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hint.classList.toggle('open'); } if (e.key === 'Escape') { hint.classList.remove('open'); hint.blur(); } });
+    </style><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg><span class="label"></span></span><span class="tip" role="tooltip"><span class="tip-time"></span><span class="tip-base"></span><span class="tip-rate"></span><span class="tip-rows"></span><span class="tip-note">Simulação com aporte único e juros compostos anuais. Sem inflação, impostos ou taxas.</span></span>`;
+    const tip = root.querySelector('.tip');
+    if (typeof tip.showPopover === 'function') { tip.setAttribute('popover', 'manual'); hint.classList.add('top-layer'); }
+    function toggleTip() {
+      hint.classList.toggle('open');
+      if (hint.classList.contains('open')) showTip(hint); else hideTip(hint);
+    }
+    hint.addEventListener('mouseenter', () => showTip(hint));
+    hint.addEventListener('mouseleave', () => { if (!hint.classList.contains('open') && document.activeElement !== hint) hideTip(hint); });
+    hint.addEventListener('focus', () => showTip(hint));
+    hint.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleTip(); });
+    hint.addEventListener('blur', () => { hint.classList.remove('open'); hideTip(hint); });
+    hint.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleTip(); } if (e.key === 'Escape') { hint.classList.remove('open'); hideTip(hint); hint.blur(); } });
     updateHint(hint);
     return hint;
   }
@@ -153,7 +224,7 @@
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    for (const key of ['salary', 'weekly', 'daily', 'enabled', 'disabledSites', 'customSites']) if (changes[key]) settings[key] = changes[key].newValue;
+    for (const key of ['salary', 'weekly', 'daily', 'annualRate', 'years', 'enabled', 'disabledSites', 'customSites']) if (changes[key]) settings[key] = changes[key].newValue;
     refresh();
   });
 })();

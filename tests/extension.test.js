@@ -56,3 +56,22 @@ test('não mostra valores em sites fora da lista e respeita lojas desativadas', 
     assert.equal(dom.window.document.querySelectorAll('tempo-price-hint').length, 0);
   } finally { dom.window.close(); }
 });
+test('tooltip mostra projeções e atualiza taxa e prazo', async () => {
+  const dom = new JSDOM('<p>R$ 300,00</p>', { url: 'https://www.amazon.com.br/', runScripts: 'outside-only' });
+  let change;
+  dom.window.chrome = { storage: {
+    local: { get: async defaults => ({ ...defaults, salary: '3000' }) },
+    onChanged: { addListener: fn => { change = fn; } }
+  } };
+  try {
+    dom.window.eval(sites); dom.window.eval(content); await tick();
+    const hint = dom.window.document.querySelector('tempo-price-hint');
+    const rows = () => [...hint.shadowRoot.querySelectorAll('.tip-row')];
+    assert.equal(rows().length, 3);
+    assert.match(rows()[0].textContent, /20 anos.*1\.398,29/);
+    assert.match(rows()[1].textContent, /30 anos.*3\.018,80/);
+    change({ annualRate: { newValue: '0' }, years: { newValue: '5' } }, 'local');
+    assert.match(rows()[2].textContent, /5 anos.*300,00/);
+    assert.match(hint.shadowRoot.querySelector('.tip-rate').textContent, /0% ao ano/);
+  } finally { dom.window.close(); }
+});

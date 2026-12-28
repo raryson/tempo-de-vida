@@ -5,6 +5,11 @@
   <label for="salary">Salário mensal (R$)</label><input id="salary" inputmode="decimal" required placeholder="3500,00">
   <label for="weekly">Horas por semana</label><input id="weekly" inputmode="decimal" required placeholder="40">
   <label for="daily">Horas por dia</label><input id="daily" inputmode="decimal" required placeholder="8">
+  <details><summary>Projeção de investimento</summary>
+    <label for="annual-rate">Taxa anual hipotética (%)</label><input id="annual-rate" inputmode="decimal" required placeholder="8">
+    <label for="years">Prazo personalizado (anos)</label><input id="years" inputmode="numeric" required placeholder="10">
+    <p>Os prazos de 20 e 30 anos também aparecem na tooltip.</p>
+  </details>
   <label class="toggle"><input type="checkbox" id="enabled" checked> Mostrar preços nas páginas</label>
   <button type="submit">Salvar</button>
 </form><p id="status" role="status"></p>

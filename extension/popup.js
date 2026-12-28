@@ -1,5 +1,6 @@
 const byId = id => document.getElementById(id);
 const salary = byId('salary'), weekly = byId('weekly'), daily = byId('daily'), enabled = byId('enabled');
+const annualRate = byId('annual-rate'), years = byId('years');
 const status = byId('status'), siteStatus = byId('site-status');
 let customSites = [], disabledSites = [];
 const scriptId = domain => 'tempo-custom-' + Array.from(domain, c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
@@ -39,8 +40,9 @@ function showSites() {
     list.append(row);
   }
 }
-chrome.storage.local.get({ salary: '', weekly: '40', daily: '8', enabled: true, customSites: [], disabledSites: [] }).then(data => {
+chrome.storage.local.get({ salary: '', weekly: '40', daily: '8', annualRate: '8', years: '10', enabled: true, customSites: [], disabledSites: [] }).then(data => {
   salary.value = data.salary; weekly.value = data.weekly; daily.value = data.daily; enabled.checked = data.enabled;
+  annualRate.value = data.annualRate; years.value = data.years;
   customSites = data.customSites; disabledSites = data.disabledSites; showSites();
 });
 byId('settings').addEventListener('submit', async e => {
@@ -49,7 +51,12 @@ byId('settings').addEventListener('submit', async e => {
   if (!(s > 0 && Number.isFinite(s) && w > 0 && w <= 168 && d > 0 && d <= 24)) {
     status.textContent = 'Informe salário e jornadas válidos.'; return;
   }
-  await chrome.storage.local.set({ salary: salary.value, weekly: weekly.value, daily: daily.value, enabled: enabled.checked });
+  const rate = annualRate.value.trim() ? hours(annualRate.value) : NaN, horizon = Number(years.value);
+  if (!(Number.isFinite(rate) && rate >= -100 && rate <= 100 && Number.isInteger(horizon) && horizon >= 1 && horizon <= 100)) {
+    byId('annual-rate').closest('details').open = true;
+    status.textContent = 'Informe taxa entre −100% e 100% e prazo inteiro de 1 a 100 anos.'; return;
+  }
+  await chrome.storage.local.set({ salary: salary.value, weekly: weekly.value, daily: daily.value, annualRate: annualRate.value, years: years.value, enabled: enabled.checked });
   status.textContent = 'Configurações salvas.';
 });
 byId('add-site').addEventListener('submit', async e => {
