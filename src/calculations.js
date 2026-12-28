@@ -25,3 +25,11 @@ export function workdayDuration(hours, dailyHours) {
   const rest = minutes % dayMinutes;
   return (days === 1 ? '1 dia' : days + ' dias') + (rest ? ' e ' + duration(rest / 60) : '');
 }
+export function compoundProjection(principal, annualRate, years) {
+  if (![principal, annualRate, years].every(Number.isFinite) ||
+      principal < 0 || annualRate < -100 || annualRate > 100 ||
+      !Number.isInteger(years) || years < 1 || years > 100) return null;
+  const future = principal * Math.pow(1 + annualRate / 100, years);
+  if (!Number.isFinite(future)) return null;
+  return { future, gain: future - principal };
+}

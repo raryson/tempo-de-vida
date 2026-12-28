@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createWorker, PSM } from 'tesseract.js';
 import { parsePrice, extractPrice, duration, workdayDuration } from './calculations.js';
+import Opportunity from './Opportunity.jsx';
 import './style.css';
 
 const paths = {
@@ -195,6 +196,7 @@ function App() {
         </div>
         <p className="formula"><Icon name="info" size={16}/> Dias de trabalho usam sua jornada diária. O valor por hora considera 52 semanas por ano e 12 meses. Use o salário líquido para estimar o dinheiro disponível.</p>
       </section>
+      <Opportunity price={cost}/>
       <section className="extension-card">
         <div><div className="kicker">NAVEGADOR</div><h3>Preços em tempo de trabalho</h3><p>Baixe a extensão para Chrome ou Edge e veja o custo ao lado dos preços em outros sites.</p></div>
         <a className="secondary download" href="/tempo-de-compra-extensao.zip" download><Icon name="upload" size={17}/> Baixar extensão</a>

@@ -91,3 +91,18 @@ footer span{padding:0 4px}
 .extension-card>div{flex:1;min-width:190px}.download{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:10px;font-weight:650;font-size:14px;text-decoration:none}
 .extension-card details{width:100%;font-size:13px;color:#536750}.extension-card summary{cursor:pointer;font-weight:600}.extension-card details p{margin-top:6px}
 @media(max-width:600px){.install-banner{flex-wrap:wrap;padding:12px}.install-copy{min-width:175px;padding-right:18px}.install-button{margin-left:53px}.dismiss{position:absolute;right:5px;top:5px}.extension-card{padding:18px}}
+.opportunity{margin-top:18px;padding:24px;background:#fffefa;border:1px solid #dfe3d6;border-radius:21px;box-shadow:0 3px 9px #253d2110}
+.opportunity-head p{color:#61715d;font-size:14px;margin-top:5px}
+.projection-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:560px;margin-top:8px}
+.projection-base{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf3e5;border-radius:11px;padding:10px 14px;margin:18px 0 12px;font-size:13px;color:#526650}
+.projection-base strong{font-size:17px;color:#24452e}
+.projection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.projection-card{min-width:0;padding:16px;background:#f6f8f0;border:1px solid #dce5d2;border-radius:15px}
+.projection-year{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:#63814c}
+.projection-card h3{margin:3px 0 12px}
+.projection-card small,.projection-card p{font-size:12px;color:#526650}
+.projection-value{display:block;color:#24452e;font-size:clamp(19px,2.3vw,27px);letter-spacing:-.8px;overflow-wrap:anywhere}
+.projection-bar{height:7px;background:#dfe8d6;border-radius:8px;overflow:hidden;margin:13px 0 7px}
+.projection-bar span{display:block;height:100%;background:#648b46;border-radius:8px}
+.projection-note{font-size:12px;color:#61715d;margin-top:14px}
+@media(max-width:700px){.opportunity{padding:18px;border-radius:17px;margin-top:12px}.projection-grid{grid-template-columns:1fr}.projection-inputs{gap:8px}.projection-card{padding:13px}}
